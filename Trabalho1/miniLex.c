@@ -22,7 +22,7 @@ typedef enum{
     EOS
 }TAtomo;
 
-char *strAtomo[] = {"Erro lexico", "Constante Numerica", "Identificador","*", "+","Fim de buffer"};
+char *strAtomo[] = {"Erro lexico", "Identificador", "constint", "*", "+","Fim de buffer"};
 
 // Estrutura para comunicar com o analisador sintatico
 typedef struct{
@@ -36,10 +36,11 @@ typedef struct{
 }TInfoAtomo;
 
 // variavel global
-char *buffer ="  \n* ab \n \n  + 12.1   var2 ";
+char *buffer ="abc\nxyz";
 char lexema[20];
 int contaLinha;
 void reconhece_id(TInfoAtomo *info_atomo);
+void reconhece_constint(TInfoAtomo *info_atomo);
 TInfoAtomo  obter_atomo(void);
 
 int main(){
@@ -101,18 +102,67 @@ TInfoAtomo  obter_atomo(void){
 // digito → 0|1|...|9
 // identifier → letra(letra| _ |digito)*
 void reconhece_id (TInfoAtomo *info_atomo) {
-        if( isalpha(*buffer)) {
-            buffer++;
-            goto q1;
-        } 
-        return ERRO;
+    int tam = 0;
+    info_atomo->atomo = ERRO;
+    
+    if( isalpha(*buffer)) {
+        info_atomo->atributo.id[tam] = *buffer;
+        tam++;
+        buffer++;
+        goto q1;
+    } 
+    
+    return;
+
     q1: 
         if( isalpha(*buffer) || isdigit(*buffer) || *buffer == '_' ) {
+            if (tam < 15) {
+                info_atomo->atributo.id[tam] = *buffer;
+            }
+            tam++;
             buffer++;
             goto q1;
         } 
-        return IDENTIFICADOR; 
+
+        if(tam > 15) {
+            return;
+        }
+        info_atomo->atributo.id[tam] = '\0';
+        info_atomo->atomo = IDENTIFICADOR;
+        return;
 
 
 
+}
+
+// constint → digito+((E(+|ε)digito+)|ε)
+void reconhece_constint(TInfoAtomo *info_atomo) {
+    info_atomo->atomo = ERRO;
+
+
+    if(isdigit(*buffer)) {
+    info_atomo->atributo.numero = *buffer  - '0';
+    buffer++;
+    goto q1;
+
+    }
+
+q1:
+    if(isdigit(*buffer)) {
+        info_atomo->atributo.numero =
+            info_atomo->atributo.numero * 10 + (*buffer - '0');
+
+        buffer++;
+        goto q1;
+    }
+
+    else if (*buffer == 'E') {
+    buffer++;
+    goto q2;
+    }
+    info_atomo->atomo = CONSTINT;
+    return;
+
+q2: 
+    // Implementar q2 = (+|ε), q3 = digito+ e q4 = digito ou aceita.
 }
