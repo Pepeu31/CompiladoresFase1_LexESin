@@ -15,8 +15,8 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 // código interno atomo NUMERO
 typedef enum{
     ERRO,
-    NUMERO,
     IDENTIFICADOR,
+    CONSTINT,
     MULT, // *
     SOMA, // +
     EOS
@@ -26,20 +26,19 @@ char *strAtomo[] = {"Erro lexico", "Constante Numerica", "Identificador","*", "+
 
 // Estrutura para comunicar com o analisador sintatico
 typedef struct{
-    TAtomo aotmo;
+    TAtomo atomo;
     int linha;
     union {
         int numero; // atributo do átomo *constint* (constante inteira)
         char id[16]; // atributo *identificador*
         char ch; // atributo do átomo *constchar* (constante caractere)
     } atributo;
-}TAtomo;
+}TInfoAtomo;
 
 // variavel global
 char *buffer ="  \n* ab \n \n  + 12.1   var2 ";
 char lexema[20];
 int contaLinha;
-void reconhece_numero(TInfoAtomo *info_atomo);
 void reconhece_id(TInfoAtomo *info_atomo);
 TInfoAtomo  obter_atomo(void);
 
@@ -54,10 +53,8 @@ int main(){
         info_atomo = obter_atomo();
         
         printf("%d# %s ",info_atomo.linha, strAtomo[info_atomo.atomo] );
-        if( info_atomo.atomo == NUMERO )
-            printf("| %f",info_atomo.atributo.numero);
-        else if( info_atomo.atomo == IDENTIFICADOR )
-            printf("| %s", info_atomo.atributo.ID);
+        if( info_atomo.atomo == IDENTIFICADOR )
+            printf("| %s", info_atomo.atributo.id);
         else if( info_atomo.atomo == ERRO )
             break;
         printf("\n");
@@ -67,23 +64,23 @@ int main(){
     printf("fim de programa.\n");
 
     return 0;
+}
 
 TInfoAtomo  obter_atomo(void){
     TInfoAtomo info_atomo;
     info_atomo.atomo = ERRO;
     // elimina espacos, faz a contagem de linhas 
-    while(*buffer == ' ' || *buffer == '\n'){
+    while(*buffer == ' ' || *buffer == '\n' || *buffer == '\t' || *buffer == '\r'){
         if(*buffer == '\n')
             contaLinha++; // variavel do lexico
-
         buffer++; 
     }
 
     if(*buffer == 0) // final de buffer
             info_atomo.atomo = EOS;
-        else if( isdigit(*buffer)) // reconhece numero
-            reconhece_numero(&info_atomo);
-        else if(islower(*buffer)) // reconhece id
+        // else if( isdigit(*buffer)) // reconhece numero
+        //     reconhece_numero(&info_atomo);
+        else if(isalpha(*buffer)) // reconhece id
             reconhece_id(&info_atomo);
         else if(*buffer == '*'){
             info_atomo.atomo = MULT;
@@ -96,16 +93,25 @@ TInfoAtomo  obter_atomo(void){
 
         info_atomo.linha = contaLinha;
         return info_atomo;
-    }
 }
+
 
 
 // letra → a|b|...|z|A|B|...|Z|
 // digito → 0|1|...|9
 // identifier → letra(letra| _ |digito)*
 void reconhece_id (TInfoAtomo *info_atomo) {
-    char *ini_lexema = buffer;
-    info_atomo->atomo = ERRO;
+        if( isalpha(*buffer)) {
+            buffer++;
+            goto q1;
+        } 
+        return ERRO;
+    q1: 
+        if( isalpha(*buffer) || isdigit(*buffer) || *buffer == '_' ) {
+            buffer++;
+            goto q1;
+        } 
+        return IDENTIFICADOR; 
 
 
 
