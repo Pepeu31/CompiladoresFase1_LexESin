@@ -7,39 +7,14 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 -g: informações para debug usando gdb
 -o: output -- nome do executável gerado 
 */
-#include <stdio.h>
-#include <ctype.h>
-#include <string.h>
-#include <stdlib.h> // atof
 
-// código interno atomo NUMERO
-typedef enum{
-    ERRO,
-    IDENTIFICADOR,
-    CONSTINT,
-    EOS
-}TAtomo;
-
-char *strAtomo[] = {"Erro lexico", "Identificador", "constint", "Fim de buffer"};
-
-// Estrutura para comunicar com o analisador sintatico
-typedef struct{
-    TAtomo atomo;
-    int linha;
-    union {
-        int numero; // atributo do átomo *constint* (constante inteira)
-        char id[16]; // atributo *identificador*
-        char ch; // atributo do átomo *constchar* (constante caractere)
-    } atributo;
-}TInfoAtomo;
+#include "miniLex.h"
 
 // variavel global
 char *buffer ="12E+5";
 char lexema[20];
 int contaLinha;
-void reconhece_id(TInfoAtomo *info_atomo);
-void reconhece_constint(TInfoAtomo *info_atomo);
-TInfoAtomo  obter_atomo(void);
+
 
 int main(){
     printf("Analisando: %s \n\n",buffer);
