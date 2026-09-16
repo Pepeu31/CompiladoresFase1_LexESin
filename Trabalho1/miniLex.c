@@ -157,7 +157,7 @@ q1:
         goto q1;
     }
 
-    else if (*buffer == 'E') {
+    else if (*buffer == 'E' || *buffer == 'e') {
     buffer++;
     goto q2;
     }
