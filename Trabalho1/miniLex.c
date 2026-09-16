@@ -8,10 +8,11 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 -o: output -- nome do executável gerado 
 */
 
+// utilizando os elementos declarados do arquivo "miniLex.h"
 #include "miniLex.h"
 
 // variavel global
-char *buffer ="12E+5";
+char *buffer ="'a'";
 char lexema[20];
 int contaLinha;
 
@@ -31,6 +32,8 @@ int main(){
             printf("| %s", info_atomo.atributo.id);
         else if( info_atomo.atomo == CONSTINT)
             printf("| %d", info_atomo.atributo.numero);
+        else if ( info_atomo.atomo == CONSTCHAR)
+            printf("| %c", info_atomo.atributo.ch);
         else if( info_atomo.atomo == ERRO )
             break;
         printf("\n");
@@ -58,6 +61,9 @@ TInfoAtomo  obter_atomo(void){
             reconhece_constint(&info_atomo);
         else if(isalpha(*buffer)) // reconhece id
             reconhece_id(&info_atomo);
+        else if(*buffer == '\'') {
+            reconhece_constchar(&info_atomo);
+        }
         // else if(*buffer == '*'){
         //     info_atomo.atomo = MULT;
         //     buffer++;
@@ -181,4 +187,34 @@ q5:
 
         info_atomo->atomo = CONSTINT;
         return;
+}
+
+void reconhece_constchar(TInfoAtomo *info_atomo) {
+    info_atomo->atomo = ERRO;
+
+    if(*buffer == '\'') {
+        buffer++;
+        goto q1;
+    }
+    return;
+
+q1: 
+    if(isascii(*buffer)) {
+        info_atomo->atributo.ch = *buffer;
+        buffer++;
+        goto q2;
+    }
+    return;
+
+q2:
+    if(*buffer == '\'') {
+        buffer++;
+        goto q3;
+    }
+    return;
+
+q3: 
+    info_atomo->atomo = CONSTCHAR;
+    return;
+
 }
