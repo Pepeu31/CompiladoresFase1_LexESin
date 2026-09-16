@@ -12,7 +12,7 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 #include "miniLex.h"
 
 // variavel global
-char *buffer ="'a'";
+char *buffer ="algoritmo teste var inicio abc 'a' 12";
 char lexema[20];
 int contaLinha;
 
@@ -59,8 +59,79 @@ TInfoAtomo  obter_atomo(void){
             info_atomo.atomo = EOS;
         else if( isdigit(*buffer)) // reconhece numero
             reconhece_constint(&info_atomo);
-        else if(isalpha(*buffer)) // reconhece id
+
+        else if(isalpha(*buffer)) {// reconhece id
             reconhece_id(&info_atomo);
+            if (strcmp(info_atomo.atributo.id, "algoritmo") == 0)
+             info_atomo.atomo = ALGORITMO;
+
+            else if (strcmp(info_atomo.atributo.id, "caractere") == 0)
+            info_atomo.atomo = CARACTERE;
+
+            else if (strcmp(info_atomo.atributo.id, "div") == 0)
+             info_atomo.atomo = DIV;
+
+            else if (strcmp(info_atomo.atributo.id, "e") == 0)
+             info_atomo.atomo = E;
+
+            else if (strcmp(info_atomo.atributo.id, "enquanto") == 0)
+             info_atomo.atomo = ENQUANTO;
+
+            else if (strcmp(info_atomo.atributo.id, "entao") == 0)
+             info_atomo.atomo = ENTAO;
+
+            else if (strcmp(info_atomo.atributo.id, "escreva") == 0)
+             info_atomo.atomo = ESCREVA;
+
+            else if (strcmp(info_atomo.atributo.id, "faca") == 0)
+             info_atomo.atomo = FACA;
+
+            else if (strcmp(info_atomo.atributo.id, "falso") == 0)
+             info_atomo.atomo = FALSO;
+
+            else if (strcmp(info_atomo.atributo.id, "fim") == 0)
+             info_atomo.atomo = FIM;
+
+            else if (strcmp(info_atomo.atributo.id, "funcao") == 0)
+             info_atomo.atomo = FUNCAO;
+
+            else if (strcmp(info_atomo.atributo.id, "identificador") == 0)
+             info_atomo.atomo = IDENTIFICADOR;
+
+            else if (strcmp(info_atomo.atributo.id, "inicio") == 0)
+             info_atomo.atomo = INICIO;
+
+            else if (strcmp(info_atomo.atributo.id, "inteiro") == 0)
+             info_atomo.atomo = INTEIRO;
+
+            else if (strcmp(info_atomo.atributo.id, "leia") == 0)
+             info_atomo.atomo = LEIA;
+
+            else if (strcmp(info_atomo.atributo.id, "logico") == 0)
+             info_atomo.atomo = LOGICO;
+
+            else if (strcmp(info_atomo.atributo.id, "mod") == 0)
+             info_atomo.atomo = MOD;
+
+            else if (strcmp(info_atomo.atributo.id, "ou") == 0)
+             info_atomo.atomo = OU;
+
+            else if (strcmp(info_atomo.atributo.id, "procedimento") == 0)
+             info_atomo.atomo = PROCEDIMENTO;
+
+            else if (strcmp(info_atomo.atributo.id, "se") == 0)
+             info_atomo.atomo = SE;
+
+            else if (strcmp(info_atomo.atributo.id, "senao") == 0)
+             info_atomo.atomo = SENAO;
+
+            else if (strcmp(info_atomo.atributo.id, "var") == 0)
+             info_atomo.atomo = VAR;
+
+            else if (strcmp(info_atomo.atributo.id, "verdadeiro") == 0)
+             info_atomo.atomo = VERDADEIRO;
+        }
+
         else if(*buffer == '\'') {
             reconhece_constchar(&info_atomo);
         }

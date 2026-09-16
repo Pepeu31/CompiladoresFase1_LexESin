@@ -1,8 +1,7 @@
 #include <stdio.h>
-#include <ctype.h>
+#include <ctype.h> //isascii
 #include <string.h>
 #include <stdlib.h> // atof
-#include <ctype.h> //isascii
 
 // código interno atomo NUMERO
 typedef enum{
@@ -10,10 +9,58 @@ typedef enum{
     IDENTIFICADOR,
     CONSTINT,
     CONSTCHAR,
+    ALGORITMO, 
+    CARACTERE,
+    DIV,
+    E,
+    ENQUANTO,
+    ENTAO,
+    ESCREVA,
+    FACA,
+    FALSO,
+    FIM,
+    FUNCAO,
+    INICIO,
+    INTEIRO,
+    LEIA,
+    LOGICO,
+    MOD,
+    OU,
+    PROCEDIMENTO,
+    SE,
+    SENAO,
+    VAR,
+    VERDADEIRO,
     EOS
 }TAtomo;
 
-char *strAtomo[] = {"Erro lexico", "Identificador", "constint", "constchar", "Fim de buffer"};
+char *strAtomo[] = { "Erro lexico",
+    "Identificador",
+    "constint",
+    "constchar",
+    "algoritmo",
+    "caractere",
+    "div",
+    "e",
+    "enquanto",
+    "entao",
+    "escreva",
+    "faca",
+    "falso",
+    "fim",
+    "funcao",
+    "inicio",
+    "inteiro",
+    "leia",
+    "logico",
+    "mod",
+    "ou",
+    "procedimento",
+    "se",
+    "senao",
+    "var",
+    "verdadeiro",
+    "Fim de buffer" };
 
 // Estrutura para comunicar com o analisador sintatico
 typedef struct{
