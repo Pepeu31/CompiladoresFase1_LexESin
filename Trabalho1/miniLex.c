@@ -12,7 +12,13 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 #include "miniLex.h"
 
 // variavel global
-char *buffer ="{- comentario teste -}";
+char *buffer ="algoritmo Teste;\n"
+    "var\n"
+    "    x: inteiro;\n"
+    "inicio\n"
+    "    x := 12E2;\n"
+    "    escreva(x);\n"
+    "fim";
 char lexema[20];
 int contaLinha;
 
