@@ -12,7 +12,7 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 #include "miniLex.h"
 
 // variavel global
-char *buffer ="algoritmo teste var inicio abc 'a' 12";
+char *buffer ="{- comentario teste -}";
 char lexema[20];
 int contaLinha;
 
@@ -62,87 +62,203 @@ TInfoAtomo  obter_atomo(void){
 
         else if(isalpha(*buffer)) {// reconhece id
             reconhece_id(&info_atomo);
-            if (strcmp(info_atomo.atributo.id, "algoritmo") == 0)
+
+            char palavra[16];
+
+            // copia o valor presente em info_atomo.atributo.id para o vetor de char palavra
+            strcpy(palavra, info_atomo.atributo.id);
+
+            // estrutura de repetição for, com o intuito de transformas os caracteres em minúsculo (tolower)
+            for(int i = 0; palavra[i] != '\0'; i++) {
+                palavra[i] = tolower(palavra[i]);
+            }
+
+            // Compara o valor da palavra com a palavra reservada 
+            if (strcmp(palavra, "algoritmo") == 0)
              info_atomo.atomo = ALGORITMO;
 
-            else if (strcmp(info_atomo.atributo.id, "caractere") == 0)
+            else if (strcmp(palavra, "caractere") == 0)
             info_atomo.atomo = CARACTERE;
 
-            else if (strcmp(info_atomo.atributo.id, "div") == 0)
+            else if (strcmp(palavra, "div") == 0)
              info_atomo.atomo = DIV;
 
-            else if (strcmp(info_atomo.atributo.id, "e") == 0)
+            else if (strcmp(palavra, "e") == 0)
              info_atomo.atomo = E;
 
-            else if (strcmp(info_atomo.atributo.id, "enquanto") == 0)
+            else if (strcmp(palavra, "enquanto") == 0)
              info_atomo.atomo = ENQUANTO;
 
-            else if (strcmp(info_atomo.atributo.id, "entao") == 0)
+            else if (strcmp(palavra, "entao") == 0)
              info_atomo.atomo = ENTAO;
 
-            else if (strcmp(info_atomo.atributo.id, "escreva") == 0)
+            else if (strcmp(palavra, "escreva") == 0)
              info_atomo.atomo = ESCREVA;
 
-            else if (strcmp(info_atomo.atributo.id, "faca") == 0)
+            else if (strcmp(palavra, "faca") == 0)
              info_atomo.atomo = FACA;
 
-            else if (strcmp(info_atomo.atributo.id, "falso") == 0)
+            else if (strcmp(palavra, "falso") == 0)
              info_atomo.atomo = FALSO;
 
-            else if (strcmp(info_atomo.atributo.id, "fim") == 0)
+            else if (strcmp(palavra, "fim") == 0)
              info_atomo.atomo = FIM;
 
-            else if (strcmp(info_atomo.atributo.id, "funcao") == 0)
+            else if (strcmp(palavra, "funcao") == 0)
              info_atomo.atomo = FUNCAO;
 
-            else if (strcmp(info_atomo.atributo.id, "identificador") == 0)
+            else if (strcmp(palavra, "identificador") == 0)
              info_atomo.atomo = IDENTIFICADOR;
 
-            else if (strcmp(info_atomo.atributo.id, "inicio") == 0)
+            else if (strcmp(palavra, "inicio") == 0)
              info_atomo.atomo = INICIO;
 
-            else if (strcmp(info_atomo.atributo.id, "inteiro") == 0)
+            else if (strcmp(palavra, "inteiro") == 0)
              info_atomo.atomo = INTEIRO;
 
-            else if (strcmp(info_atomo.atributo.id, "leia") == 0)
+            else if (strcmp(palavra, "leia") == 0)
              info_atomo.atomo = LEIA;
 
-            else if (strcmp(info_atomo.atributo.id, "logico") == 0)
+            else if (strcmp(palavra, "logico") == 0)
              info_atomo.atomo = LOGICO;
 
-            else if (strcmp(info_atomo.atributo.id, "mod") == 0)
+            else if (strcmp(palavra, "mod") == 0)
              info_atomo.atomo = MOD;
 
-            else if (strcmp(info_atomo.atributo.id, "ou") == 0)
+            else if (strcmp(palavra, "ou") == 0)
              info_atomo.atomo = OU;
 
-            else if (strcmp(info_atomo.atributo.id, "procedimento") == 0)
+            else if (strcmp(palavra, "procedimento") == 0)
              info_atomo.atomo = PROCEDIMENTO;
 
-            else if (strcmp(info_atomo.atributo.id, "se") == 0)
+            else if (strcmp(palavra, "se") == 0)
              info_atomo.atomo = SE;
 
-            else if (strcmp(info_atomo.atributo.id, "senao") == 0)
+            else if (strcmp(palavra, "senao") == 0)
              info_atomo.atomo = SENAO;
 
-            else if (strcmp(info_atomo.atributo.id, "var") == 0)
+            else if (strcmp(palavra, "var") == 0)
              info_atomo.atomo = VAR;
 
-            else if (strcmp(info_atomo.atributo.id, "verdadeiro") == 0)
+            else if (strcmp(palavra, "verdadeiro") == 0)
              info_atomo.atomo = VERDADEIRO;
         }
 
         else if(*buffer == '\'') {
             reconhece_constchar(&info_atomo);
         }
-        // else if(*buffer == '*'){
-        //     info_atomo.atomo = MULT;
-        //     buffer++;
-        // }
-        // else if(*buffer == '+'){
-        //     info_atomo.atomo = SOMA;
-        //     buffer++;
-        // }
+
+        else if(*buffer == ';'){
+            info_atomo.atomo = PONTOE_VIRGULA;
+            buffer++;
+        }
+
+        else if(*buffer == ','){
+            info_atomo.atomo = VIRGULA;
+            buffer++;
+        }
+
+        else if(*buffer == ':'){
+            buffer++;
+            if(*buffer == '=') {
+                info_atomo.atomo = ATRIBUICAO;
+                buffer++;
+            }
+
+            else {
+                info_atomo.atomo = DOIS_PONTOS;
+            } 
+        }
+
+        else if(*buffer == '('){
+            info_atomo.atomo = ABR_PARENTESES;
+            buffer++;
+        }
+
+        else if(*buffer == ')'){
+            info_atomo.atomo = FECH_PARENTESES;
+            buffer++;
+        }
+
+        else if(*buffer == '+'){
+            info_atomo.atomo = SOMA;
+            buffer++;
+        }
+
+        else if(*buffer == '-'){
+            info_atomo.atomo = SUBTR;
+            buffer++;
+        }
+
+        else if(*buffer == '*'){
+            info_atomo.atomo = MULT;
+            buffer++;
+        }
+
+        else if(*buffer == '<'){
+            buffer++;
+            if(*buffer == '>') {
+                info_atomo.atomo = DIFERENTE;
+                buffer++;
+            }
+
+            else if(*buffer == '=') {
+                info_atomo.atomo = MENOR_IGUAL;
+                buffer++;
+            }
+
+            else {
+                info_atomo.atomo = MENOR;
+            }
+        }
+
+        else if(*buffer == '>'){
+            buffer++;
+            if(*buffer == '=') {
+                info_atomo.atomo = MAIOR_IGUAL;
+                buffer++;
+            }
+            else {
+                info_atomo.atomo = MAIOR;
+            }
+        }
+
+        else if(*buffer == '='){
+            info_atomo.atomo = IGUAL;
+            buffer++;
+        }
+
+        else if(*buffer == '{') {
+            buffer++;
+            if(*buffer == '-') {
+                while(1) {
+                    // declara como erro, caso não encontre nenhum elemento após o inicio do comentário ({-})
+                    if(*buffer == '\0') {
+                        info_atomo.atomo = ERRO;
+                        break;
+                    }
+                    // pula uma linha, caso encontre o \n
+                    if(*buffer == '\n') {
+                        contaLinha++;
+                        buffer++;
+                    }
+                    // verifica se o comentário chegou ao final e pula 2 no buffer (-})
+                    else if(*buffer == '-' && *(buffer + 1) == '}') {
+                        buffer = buffer + 2;
+                        info_atomo.atomo = COMENTARIO;
+                        break;
+                    }
+                    else {
+                        // pula os elmentos dentro do comentário
+                        buffer++;
+                    }
+                }
+            }
+            else {
+                info_atomo.atomo = ERRO;
+            }
+        }
+        
 
         info_atomo.linha = contaLinha;
         return info_atomo;
