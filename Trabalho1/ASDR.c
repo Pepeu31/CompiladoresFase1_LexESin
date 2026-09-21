@@ -1,7 +1,8 @@
 /*
 Primeira versao do analisador sintatico.
 
-gcc ASDR2.c -o ASDR2
+gcc miniLex.c ASDR.c -Wall -Og -g -o compilador
+
 */
 
 #include "miniLex.h"
@@ -13,40 +14,51 @@ gcc ASDR2.c -o ASDR2
 TAtomo lookahead;
 TInfoAtomo info_atomo;
 
-// E ::= a | b | +EE | *EE
-void E(); // prototipacao de funcao
-void consome( char atomo );
+// prototipacao de funcao
+void programa(); 
+void bloco();
+// void declaracao_variaveis();
+// void decalracao_de_rotinas();
+// void comando_composto();
+void consome( TAtomo atomo );
 
 int main(){
+    // Primeria chamada para inicial o Lookahead
     info_atomo = obter_atomo();
     lookahead = info_atomo.atomo;
-    E(); // chama o simbolo inicial da gramatica
 
-    consome('\0');
+    consome(EOS);
 
-    printf("fim de programa.\n");
+    printf("Analise sintatica concluida sem erros.\n");
 
     return 0;
 }
+void consome( TAtomo atomo){
+    if( lookahead == atomo ) {
+       info_atomo = obter_atomo();
+        lookahead = info_atomo.atomo; 
+    }  
 
-// E ::= a | b | +EE | *EE
-void E(){
-    switch( lookahead ){
-        case '+':
-            consome('+');
-            E();E();
-            break;
-        case '*':
-            consome('*');
-            E();E();
-            break;
-        case 'a':
-            consome('a');
-            break;
-        default:
-            consome('b');
-
+    else{
+        // tratador de erros
+        printf("Erro sintatico: esperado [%c] encontrado [%c]\n",atomo,lookahead);
+        exit(1);
     }
-
-
 }
+
+// <programa> ::= algoritmo identificador ‘;’ <bloco> ‘.’
+void programa(){
+    consome(ALGORITMO);
+    consome(IDENTIFICADOR);
+    consome(PONTOE_VIRGULA);
+    bloco();
+}
+
+// <bloco> ::= <declaração_variáveis> <declaração_de_rotinas> <comando_composto>
+void bloco() {
+    // declaracao_variaveis();
+    // decalracao_de_rotinas();
+    // comando_composto();
+}
+
+// <declaração_variáveis> ::= [ var <lista_variaveis> ‘;’ { <lista_variaveis> ‘;’ } ]
