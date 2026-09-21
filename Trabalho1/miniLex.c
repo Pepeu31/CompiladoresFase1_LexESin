@@ -7,40 +7,21 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 -g: informações para debug usando gdb
 -o: output -- nome do executável gerado 
 */
-#include <stdio.h>
-#include <ctype.h>
-#include <string.h>
-#include <stdlib.h> // atof
 
-// código interno atomo NUMERO
-typedef enum{
-    ERRO,
-    IDENTIFICADOR,
-    CONSTINT,
-    MULT, // *
-    SOMA, // +
-    EOS
-}TAtomo;
-
-char *strAtomo[] = {"Erro lexico", "Constante Numerica", "Identificador","*", "+","Fim de buffer"};
-
-// Estrutura para comunicar com o analisador sintatico
-typedef struct{
-    TAtomo atomo;
-    int linha;
-    union {
-        int numero; // atributo do átomo *constint* (constante inteira)
-        char id[16]; // atributo *identificador*
-        char ch; // atributo do átomo *constchar* (constante caractere)
-    } atributo;
-}TInfoAtomo;
+// utilizando os elementos declarados do arquivo "miniLex.h"
+#include "miniLex.h"
 
 // variavel global
-char *buffer ="  \n* ab \n \n  + 12.1   var2 ";
+char *buffer ="algoritmo Teste;\n"
+    "var\n"
+    "    x: inteiro;\n"
+    "inicio\n"
+    "    x := 12E2;\n"
+    "    escreva(x);\n"
+    "fim";
 char lexema[20];
 int contaLinha;
-void reconhece_id(TInfoAtomo *info_atomo);
-TInfoAtomo  obter_atomo(void);
+
 
 int main(){
     printf("Analisando: %s \n\n",buffer);
@@ -55,6 +36,10 @@ int main(){
         printf("%d# %s ",info_atomo.linha, strAtomo[info_atomo.atomo] );
         if( info_atomo.atomo == IDENTIFICADOR )
             printf("| %s", info_atomo.atributo.id);
+        else if( info_atomo.atomo == CONSTINT)
+            printf("| %d", info_atomo.atributo.numero);
+        else if ( info_atomo.atomo == CONSTCHAR)
+            printf("| %c", info_atomo.atributo.ch);
         else if( info_atomo.atomo == ERRO )
             break;
         printf("\n");
@@ -78,18 +63,208 @@ TInfoAtomo  obter_atomo(void){
 
     if(*buffer == 0) // final de buffer
             info_atomo.atomo = EOS;
-        // else if( isdigit(*buffer)) // reconhece numero
-        //     reconhece_numero(&info_atomo);
-        else if(isalpha(*buffer)) // reconhece id
+        else if( isdigit(*buffer)) // reconhece numero
+            reconhece_constint(&info_atomo);
+
+        else if(isalpha(*buffer)) {// reconhece id
             reconhece_id(&info_atomo);
-        else if(*buffer == '*'){
-            info_atomo.atomo = MULT;
+
+            char palavra[16];
+
+            // copia o valor presente em info_atomo.atributo.id para o vetor de char palavra
+            strcpy(palavra, info_atomo.atributo.id);
+
+            // estrutura de repetição for, com o intuito de transformas os caracteres em minúsculo (tolower)
+            for(int i = 0; palavra[i] != '\0'; i++) {
+                palavra[i] = tolower(palavra[i]);
+            }
+
+            // Compara o valor da palavra com a palavra reservada 
+            if (strcmp(palavra, "algoritmo") == 0)
+             info_atomo.atomo = ALGORITMO;
+
+            else if (strcmp(palavra, "caractere") == 0)
+            info_atomo.atomo = CARACTERE;
+
+            else if (strcmp(palavra, "div") == 0)
+             info_atomo.atomo = DIV;
+
+            else if (strcmp(palavra, "e") == 0)
+             info_atomo.atomo = E;
+
+            else if (strcmp(palavra, "enquanto") == 0)
+             info_atomo.atomo = ENQUANTO;
+
+            else if (strcmp(palavra, "entao") == 0)
+             info_atomo.atomo = ENTAO;
+
+            else if (strcmp(palavra, "escreva") == 0)
+             info_atomo.atomo = ESCREVA;
+
+            else if (strcmp(palavra, "faca") == 0)
+             info_atomo.atomo = FACA;
+
+            else if (strcmp(palavra, "falso") == 0)
+             info_atomo.atomo = FALSO;
+
+            else if (strcmp(palavra, "fim") == 0)
+             info_atomo.atomo = FIM;
+
+            else if (strcmp(palavra, "funcao") == 0)
+             info_atomo.atomo = FUNCAO;
+
+            else if (strcmp(palavra, "identificador") == 0)
+             info_atomo.atomo = IDENTIFICADOR;
+
+            else if (strcmp(palavra, "inicio") == 0)
+             info_atomo.atomo = INICIO;
+
+            else if (strcmp(palavra, "inteiro") == 0)
+             info_atomo.atomo = INTEIRO;
+
+            else if (strcmp(palavra, "leia") == 0)
+             info_atomo.atomo = LEIA;
+
+            else if (strcmp(palavra, "logico") == 0)
+             info_atomo.atomo = LOGICO;
+
+            else if (strcmp(palavra, "mod") == 0)
+             info_atomo.atomo = MOD;
+
+            else if (strcmp(palavra, "ou") == 0)
+             info_atomo.atomo = OU;
+
+            else if (strcmp(palavra, "procedimento") == 0)
+             info_atomo.atomo = PROCEDIMENTO;
+
+            else if (strcmp(palavra, "se") == 0)
+             info_atomo.atomo = SE;
+
+            else if (strcmp(palavra, "senao") == 0)
+             info_atomo.atomo = SENAO;
+
+            else if (strcmp(palavra, "var") == 0)
+             info_atomo.atomo = VAR;
+
+            else if (strcmp(palavra, "verdadeiro") == 0)
+             info_atomo.atomo = VERDADEIRO;
+        }
+
+        else if(*buffer == '\'') {
+            reconhece_constchar(&info_atomo);
+        }
+
+        else if(*buffer == ';'){
+            info_atomo.atomo = PONTOE_VIRGULA;
             buffer++;
         }
+
+        else if(*buffer == ','){
+            info_atomo.atomo = VIRGULA;
+            buffer++;
+        }
+
+        else if(*buffer == ':'){
+            buffer++;
+            if(*buffer == '=') {
+                info_atomo.atomo = ATRIBUICAO;
+                buffer++;
+            }
+
+            else {
+                info_atomo.atomo = DOIS_PONTOS;
+            } 
+        }
+
+        else if(*buffer == '('){
+            info_atomo.atomo = ABR_PARENTESES;
+            buffer++;
+        }
+
+        else if(*buffer == ')'){
+            info_atomo.atomo = FECH_PARENTESES;
+            buffer++;
+        }
+
         else if(*buffer == '+'){
             info_atomo.atomo = SOMA;
             buffer++;
         }
+
+        else if(*buffer == '-'){
+            info_atomo.atomo = SUBTR;
+            buffer++;
+        }
+
+        else if(*buffer == '*'){
+            info_atomo.atomo = MULT;
+            buffer++;
+        }
+
+        else if(*buffer == '<'){
+            buffer++;
+            if(*buffer == '>') {
+                info_atomo.atomo = DIFERENTE;
+                buffer++;
+            }
+
+            else if(*buffer == '=') {
+                info_atomo.atomo = MENOR_IGUAL;
+                buffer++;
+            }
+
+            else {
+                info_atomo.atomo = MENOR;
+            }
+        }
+
+        else if(*buffer == '>'){
+            buffer++;
+            if(*buffer == '=') {
+                info_atomo.atomo = MAIOR_IGUAL;
+                buffer++;
+            }
+            else {
+                info_atomo.atomo = MAIOR;
+            }
+        }
+
+        else if(*buffer == '='){
+            info_atomo.atomo = IGUAL;
+            buffer++;
+        }
+
+        else if(*buffer == '{') {
+            buffer++;
+            if(*buffer == '-') {
+                while(1) {
+                    // declara como erro, caso não encontre nenhum elemento após o inicio do comentário ({-})
+                    if(*buffer == '\0') {
+                        info_atomo.atomo = ERRO;
+                        break;
+                    }
+                    // pula uma linha, caso encontre o \n
+                    if(*buffer == '\n') {
+                        contaLinha++;
+                        buffer++;
+                    }
+                    // verifica se o comentário chegou ao final e pula 2 no buffer (-})
+                    else if(*buffer == '-' && *(buffer + 1) == '}') {
+                        buffer = buffer + 2;
+                        info_atomo.atomo = COMENTARIO;
+                        break;
+                    }
+                    else {
+                        // pula os elmentos dentro do comentário
+                        buffer++;
+                    }
+                }
+            }
+            else {
+                info_atomo.atomo = ERRO;
+            }
+        }
+        
 
         info_atomo.linha = contaLinha;
         return info_atomo;
@@ -101,18 +276,138 @@ TInfoAtomo  obter_atomo(void){
 // digito → 0|1|...|9
 // identifier → letra(letra| _ |digito)*
 void reconhece_id (TInfoAtomo *info_atomo) {
-        if( isalpha(*buffer)) {
-            buffer++;
-            goto q1;
-        } 
-        return ERRO;
+    int tam = 0;
+    info_atomo->atomo = ERRO;
+    
+    if( isalpha(*buffer)) {
+        info_atomo->atributo.id[tam] = *buffer;
+        tam++;
+        buffer++;
+        goto q1;
+    } 
+    
+    return;
+
     q1: 
         if( isalpha(*buffer) || isdigit(*buffer) || *buffer == '_' ) {
+            if (tam < 15) {
+                info_atomo->atributo.id[tam] = *buffer;
+            }
+            tam++;
             buffer++;
             goto q1;
         } 
-        return IDENTIFICADOR; 
+
+        if(tam > 15) {
+            return;
+        }
+        info_atomo->atributo.id[tam] = '\0';
+        info_atomo->atomo = IDENTIFICADOR;
+        return;
 
 
+
+}
+
+// constint → digito+((E(+|ε)digito+)|ε)
+void reconhece_constint(TInfoAtomo *info_atomo) {
+     int expo = 0;
+    info_atomo->atomo = ERRO;
+
+
+    if(isdigit(*buffer)) {
+    info_atomo->atributo.numero = *buffer  - '0';
+    buffer++;
+    goto q1;
+
+    }
+
+q1:
+    if(isdigit(*buffer)) {
+        info_atomo->atributo.numero =
+            info_atomo->atributo.numero * 10 + (*buffer - '0');
+
+        buffer++;
+        goto q1;
+    }
+
+    else if (*buffer == 'E' || *buffer == 'e') {
+    buffer++;
+    goto q2;
+    }
+    info_atomo->atomo = CONSTINT;
+    return;
+
+q2: 
+    // Implementar q2 = (+|ε), q3 = digito+ e q4 = digito ou aceita.
+
+    if (*buffer == '+') {
+        buffer++;
+        goto q3;
+    }
+
+    if (isdigit(*buffer)) {
+        expo = *buffer - '0';
+        buffer++;
+        goto q4;
+    }
+
+    return;
+
+q3: 
+    if(isdigit(*buffer)) {
+        expo = *buffer - '0';
+        buffer++;
+        goto q4;
+    }
+    return;
+
+q4: 
+    if(isdigit(*buffer)) {
+        expo = expo * 10 + (*buffer - '0');
+        buffer++;
+        goto q4;
+    }
+
+    goto q5;
+
+q5:
+    if (expo > 0) {
+        info_atomo->atributo.numero *= 10;
+        expo--;
+        goto q5;
+    }
+
+        info_atomo->atomo = CONSTINT;
+        return;
+}
+
+void reconhece_constchar(TInfoAtomo *info_atomo) {
+    info_atomo->atomo = ERRO;
+
+    if(*buffer == '\'') {
+        buffer++;
+        goto q1;
+    }
+    return;
+
+q1: 
+    if(isascii(*buffer)) {
+        info_atomo->atributo.ch = *buffer;
+        buffer++;
+        goto q2;
+    }
+    return;
+
+q2:
+    if(*buffer == '\'') {
+        buffer++;
+        goto q3;
+    }
+    return;
+
+q3: 
+    info_atomo->atomo = CONSTCHAR;
+    return;
 
 }
