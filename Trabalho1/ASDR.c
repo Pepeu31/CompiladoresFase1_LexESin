@@ -13,6 +13,7 @@ gcc miniLex.c ASDR.c -Wall -Og -g -o compilador
 // variavel global do analisador sintatico
 TAtomo lookahead;
 TInfoAtomo info_atomo;
+TInfoAtomo next_info_atomo;
 
 // prototipacao de funcao
 void programa(); 
@@ -39,6 +40,7 @@ void consome( TAtomo atomo );
 int main(){
     // Primeria chamada para inicial o Lookahead
     info_atomo = obter_atomo();
+    next_info_atomo = obter_atomo();
     lookahead = info_atomo.atomo;
 
     consome(EOS);
@@ -49,7 +51,8 @@ int main(){
 }
 void consome( TAtomo atomo){
     if( lookahead == atomo ) {
-       info_atomo = obter_atomo();
+       info_atomo = next_info_atomo;
+       next_info_atomo = obter_atomo();
         lookahead = info_atomo.atomo; 
     }  
 
@@ -211,10 +214,10 @@ void comando() {
         break;
     case IDENTIFICADOR:
         
-        if(lookahead == ABR_PARENTESES) {
+        if(next_info_atomo.atomo == ABR_PARENTESES) {
             chamada_procedimento();
         }
-        else {
+        else if (next_info_atomo.atomo == ATRIBUICAO){
             comando_atribuicao();
         }
         break;
