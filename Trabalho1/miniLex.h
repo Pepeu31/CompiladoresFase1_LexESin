@@ -1,3 +1,4 @@
+// Aluno: Pedro Henrique Lanfredi Moreiras - RA: 10441998 - Higienópolis, Mackenzie 
 #include <stdio.h>
 #include <ctype.h> //isascii
 #include <string.h>
@@ -47,6 +48,8 @@ typedef enum{
     MAIOR_IGUAL,
     IGUAL,
     COMENTARIO,
+    PONTO,
+    NAO, 
     EOS
 }TAtomo;
 
@@ -92,6 +95,8 @@ char *strAtomo[] = { "Erro lexico",
     ">=",
     "=",
     "comentario",
+    ".",
+    "nao",
     "Fim de buffer" };
 
 // Estrutura para comunicar com o analisador sintatico

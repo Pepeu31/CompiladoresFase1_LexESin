@@ -1,3 +1,4 @@
+// Aluno: Pedro Henrique Lanfredi Moreiras - RA: 10441998 - Higienópolis, Mackenzie 
 /*
 Primeira versao do analisador sintatico.
 
@@ -33,16 +34,30 @@ void comando_entrada();
 void comando_saida(); 
 void comando_condicional();
 void comando_repeticao();
-void lista_expressao();
 void chamada_procedimento();
+void lista_expressao();
+void expressao();
+void operador_relacional();
+void expressao_simples();
+void operador_adicao();
+void termo();
+void operador_multiplicacao();
+void fator();
+
 void consome( TAtomo atomo );
 
 int main(){
     // Primeria chamada para inicial o Lookahead
     info_atomo = obter_atomo();
     next_info_atomo = obter_atomo();
+
+    while(info_atomo.atomo == COMENTARIO) {
+        info_atomo = next_info_atomo;
+        next_info_atomo = obter_atomo();
+    }
     lookahead = info_atomo.atomo;
 
+    programa();
     consome(EOS);
 
     printf("Analise sintatica concluida sem erros.\n");
@@ -53,12 +68,16 @@ void consome( TAtomo atomo){
     if( lookahead == atomo ) {
        info_atomo = next_info_atomo;
        next_info_atomo = obter_atomo();
+       while(info_atomo.atomo == COMENTARIO) {
+        info_atomo = next_info_atomo;
+        next_info_atomo = obter_atomo();
+       }
         lookahead = info_atomo.atomo; 
     }  
 
     else{
         // tratador de erros
-        printf("Erro sintatico: esperado [%c] encontrado [%c]\n",atomo,lookahead);
+        printf("Erro sintatico: esperado [%s] encontrado [%s]\n",strAtomo[atomo],strAtomo[lookahead]);
         exit(1);
     }
 }
@@ -69,6 +88,8 @@ void programa(){
     consome(IDENTIFICADOR);
     consome(PONTOE_VIRGULA);
     bloco();
+    consome(PONTO);
+    // OBS: Adicionar o ponto 
 }
 
 // <bloco> ::= <declaração_variáveis> <declaração_de_rotinas> <comando_composto>
@@ -150,9 +171,6 @@ void tipo() {
     case LOGICO:
         consome(LOGICO);
         break;
-    default:
-    // OBS: Implementar erro sintático 
-        break;
     }
 }
 
@@ -224,9 +242,6 @@ void comando() {
     case INICIO:
         comando_composto();
         break;
-    default:
-    // OBS2: Implementar erro sintático 
-        break;
     }
 }
 
@@ -295,5 +310,140 @@ void lista_expressao() {
     while(lookahead == VIRGULA) {
         consome(VIRGULA);
         expressao();
+    }
+}
+
+// <expressão> ::= <expressão_simples> [ <operador_relacional> <expressão_simples> ]
+void expressao() {
+    expressao_simples();
+    if(lookahead == DIFERENTE || lookahead == MENOR || lookahead == MENOR_IGUAL || lookahead == MAIOR_IGUAL || lookahead == MAIOR || lookahead == IGUAL) {
+        operador_relacional();
+        expressao_simples();
+    }
+}
+
+// <operador_relacional> ::= ‘<>’ | ‘<’ | ‘<=’ | ‘>=’ | ‘>’ | ‘=’
+void operador_relacional() {
+    switch (lookahead)
+    {
+    case DIFERENTE:
+        consome(DIFERENTE);
+        break;
+    case MENOR:
+        consome(MENOR);
+        break;
+    case MENOR_IGUAL:
+        consome(MENOR_IGUAL);
+        break;
+    case MAIOR_IGUAL:
+        consome(MAIOR_IGUAL);
+        break;
+    case MAIOR:
+        consome(MAIOR);
+        break;
+    case IGUAL: 
+        consome(IGUAL);
+    }
+}
+
+// <expressão_simples> ::= <termo> { <operador_adição> <termo> }
+void expressao_simples() {
+    termo();
+    while (lookahead == SOMA || lookahead == SUBTR || lookahead == MOD || lookahead == OU)
+    {
+        operador_adicao();
+        termo();
+    }
+    
+}
+
+// <operador_adição> ::= ‘+’ | ‘-’ | mod | ou
+void operador_adicao() {
+    switch (lookahead)
+    {
+    case SOMA:
+        consome(SOMA);
+        break;
+    case SUBTR:
+        consome(SUBTR);
+        break;
+    case MOD:
+        consome(MOD);
+        break;
+    case OU:
+        consome(OU);
+        break;
+    }
+}
+
+// <termo> ::= <fator> { <operador_multiplicação> <fator> }
+void termo() {
+    fator();
+    while (lookahead == MULT || lookahead == DIV || lookahead == E)
+    {
+        operador_multiplicacao();
+        fator();
+    }
+    
+}
+
+// <operador_multiplicação> ::= ‘*’ | div | e
+void operador_multiplicacao() {
+    switch (lookahead)
+    {
+    case MULT:
+        consome(MULT);
+        break;
+    case DIV:
+        consome(DIV);
+        break;
+    case E: 
+        consome(E);
+        break;
+    }
+}
+
+// <fator> ::= identificador [ ‘(’ <lista_expressão> ‘)’ ] | constint | constchar |‘(’ <expressão> ‘)’ | ( ‘+’ | ‘-’ | nao ) <fator> | verdadeiro | falso
+
+void fator() {
+    switch (lookahead)
+    {
+    case IDENTIFICADOR:
+        consome(IDENTIFICADOR);
+        if(lookahead == ABR_PARENTESES) {
+        consome(ABR_PARENTESES);
+        lista_expressao();
+        consome(FECH_PARENTESES);
+        }
+        break;
+    case CONSTINT:
+        consome(CONSTINT);
+        break;
+    case CONSTCHAR:
+        consome(CONSTCHAR);
+        break;
+    case ABR_PARENTESES:
+        consome(ABR_PARENTESES);
+        expressao();
+        consome(FECH_PARENTESES);
+        break;
+    case SOMA:
+        consome(SOMA);
+        fator();
+        break;
+    case SUBTR:
+        consome(SUBTR);
+        fator();
+        break;
+    case NAO:
+        consome(NAO);
+        fator();
+        break;
+    case VERDADEIRO:
+        consome(VERDADEIRO);
+        break;
+    case FALSO:
+        consome(FALSO);
+        break;
     }
 }

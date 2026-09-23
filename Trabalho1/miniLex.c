@@ -1,3 +1,4 @@
+// Aluno: Pedro Henrique Lanfredi Moreiras - RA: 10441998 - Higienópolis, Mackenzie 
 /*
 Para compilar no vscode use:
 gcc miniLex.c -Wall -Og -g -o miniLex
@@ -148,6 +149,10 @@ TInfoAtomo  obter_atomo(void){
 
             else if (strcmp(palavra, "verdadeiro") == 0)
              info_atomo.atomo = VERDADEIRO;
+
+            else if (strcmp(palavra, "nao") == 0)
+             info_atomo.atomo = NAO;
+        
         }
 
         else if(*buffer == '\'') {
@@ -264,8 +269,12 @@ TInfoAtomo  obter_atomo(void){
                 info_atomo.atomo = ERRO;
             }
         }
-        
 
+        else if(*buffer == '.'){
+            info_atomo.atomo = PONTO;
+            buffer++;
+        }
+        
         info_atomo.linha = contaLinha;
         return info_atomo;
 }
