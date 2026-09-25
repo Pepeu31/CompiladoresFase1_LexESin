@@ -193,6 +193,10 @@ void tipo() {
         consome(INTEIRO);
     } else if(lookahead == LOGICO) {
         consome(LOGICO);
+    } else {
+    printf("Erro sintatico: esperado [tipo] encontrado [%s]\n",
+               strAtomo[lookahead]);
+        exit(1);
     }
 }
 
@@ -239,7 +243,10 @@ void comando_composto() {
 <comando_composto> */
 void comando() {
 
-    if(lookahead == LEIA) {
+    if(lookahead == INICIO) {
+        comando_composto();
+    }
+    else if(lookahead == LEIA) {
         comando_entrada();
     } else if(lookahead == ESCREVA){
         comando_saida();
@@ -248,13 +255,15 @@ void comando() {
     } else if(lookahead == ENQUANTO) {
         comando_repeticao();
     } else if(lookahead == IDENTIFICADOR) {
-        if(next_info_atomo.atomo == ABR_PARENTESES) {
-            chamada_procedimento();
-        } else if (next_info_atomo.atomo == ATRIBUICAO) {
+        if(next_info_atomo.atomo == ATRIBUICAO) {
             comando_atribuicao();
+        } else {
+            chamada_procedimento();
         }
-    } else if(lookahead == INICIO) {
-        comando_composto();
+    } else {
+        printf("Erro sintatico: esperado [comando] encontrado [%s]\n",
+           strAtomo[lookahead]);
+    exit(1);
     }
     
     // switch (lookahead)
@@ -455,6 +464,10 @@ void fator() {
         consome(VERDADEIRO);
     } else if(lookahead == FALSO) {
         consome(FALSO);
+    } else {
+    printf("Erro sintatico: esperado [fator] encontrado [%s]\n",
+           strAtomo[lookahead]);
+    exit(1);
     }
     // switch (lookahead)
     // {

@@ -13,7 +13,7 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 #include "miniLex.h"
 
 char *strAtomo[] = { "Erro lexico",
-    "Identificador",
+    "identificador",
     "constint",
     "constchar",
     "algoritmo",
@@ -59,19 +59,8 @@ char *strAtomo[] = { "Erro lexico",
     "Fim de buffer" };
 
 // variavel global
-char *buffer ="{-\n"
-    "programa le dois numeros inteiros e encontra o maior\n"
-    "-}\n"
-    "algoritmo ex1;\n"
-    "var num_1, NUM_2:inteiro; maior:inteiro; tEste:caractere;\n"
+char *buffer = "algoritmo teste;\n"
     "inicio\n"
-    "leia(Num_1,Num_2);\n"
-    "Se Num_1 > Num_2 entao\n"
-    "maior := num_1\n"
-    "SEnao\n"
-    "maior := num_2;\n"
-    "Teste := 'f'; {- so pra testar o char -}\n"
-    "escreva(maior) {- imprime o maior valor -}\n"
     "fim.";
 char lexema[20];
 int contaLinha = 1;
