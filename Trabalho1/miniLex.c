@@ -12,45 +12,98 @@ gcc miniLex.c -Wall -Og -g -o miniLex
 // utilizando os elementos declarados do arquivo "miniLex.h"
 #include "miniLex.h"
 
+char *strAtomo[] = { "Erro lexico",
+    "Identificador",
+    "constint",
+    "constchar",
+    "algoritmo",
+    "caractere",
+    "div",
+    "e",
+    "enquanto",
+    "entao",
+    "escreva",
+    "faca",
+    "falso",
+    "fim",
+    "funcao",
+    "inicio",
+    "inteiro",
+    "leia",
+    "logico",
+    "mod",
+    "ou",
+    "procedimento",
+    "se",
+    "senao",
+    "var",
+    "verdadeiro",
+    ";",
+    ",",
+    ":",
+    "(",
+    ")",
+    "+",
+    "-",
+    "*",
+    ":=",
+    "<>",
+    "<",
+    "<=",
+    ">",
+    ">=",
+    "=",
+    "comentario",
+    ".",
+    "nao",
+    "Fim de buffer" };
+
 // variavel global
-char *buffer ="algoritmo Teste;\n"
-    "var\n"
-    "    x: inteiro;\n"
+char *buffer ="{-\n"
+    "programa le dois numeros inteiros e encontra o maior\n"
+    "-}\n"
+    "algoritmo ex1;\n"
+    "var num_1, NUM_2:inteiro; maior:inteiro; tEste:caractere;\n"
     "inicio\n"
-    "    x := 12E2;\n"
-    "    escreva(x);\n"
-    "fim";
+    "leia(Num_1,Num_2);\n"
+    "Se Num_1 > Num_2 entao\n"
+    "maior := num_1\n"
+    "SEnao\n"
+    "maior := num_2;\n"
+    "Teste := 'f'; {- so pra testar o char -}\n"
+    "escreva(maior) {- imprime o maior valor -}\n"
+    "fim.";
 char lexema[20];
-int contaLinha;
+int contaLinha = 1;
 
 
-int main(){
-    printf("Analisando: %s \n\n",buffer);
-    TInfoAtomo info_atomo;
-    info_atomo.atomo = ERRO;
-    // local para o analisador lexico
-    contaLinha=1;
-    while( info_atomo.atomo != EOS ){
-        // essa funcao sera chamada pelo analisador sintatico
-        info_atomo = obter_atomo();
+// int main(){
+//     printf("Analisando: %s \n\n",buffer);
+//     TInfoAtomo info_atomo;
+//     info_atomo.atomo = ERRO;
+//     // local para o analisador lexico
+//     contaLinha=1;
+//     while( info_atomo.atomo != EOS ){
+//         // essa funcao sera chamada pelo analisador sintatico
+//         info_atomo = obter_atomo();
         
-        printf("%d# %s ",info_atomo.linha, strAtomo[info_atomo.atomo] );
-        if( info_atomo.atomo == IDENTIFICADOR )
-            printf("| %s", info_atomo.atributo.id);
-        else if( info_atomo.atomo == CONSTINT)
-            printf("| %d", info_atomo.atributo.numero);
-        else if ( info_atomo.atomo == CONSTCHAR)
-            printf("| %c", info_atomo.atributo.ch);
-        else if( info_atomo.atomo == ERRO )
-            break;
-        printf("\n");
+//         printf("%d# %s ",info_atomo.linha, strAtomo[info_atomo.atomo] );
+//         if( info_atomo.atomo == IDENTIFICADOR )
+//             printf("| %s", info_atomo.atributo.id);
+//         else if( info_atomo.atomo == CONSTINT)
+//             printf("| %d", info_atomo.atributo.numero);
+//         else if ( info_atomo.atomo == CONSTCHAR)
+//             printf("| %c", info_atomo.atributo.ch);
+//         else if( info_atomo.atomo == ERRO )
+//             break;
+//         printf("\n");
         
-    }
+//     }
 
-    printf("fim de programa.\n");
+//     printf("fim de programa.\n");
 
-    return 0;
-}
+//     return 0;
+// }
 
 TInfoAtomo  obter_atomo(void){
     TInfoAtomo info_atomo;
@@ -61,6 +114,8 @@ TInfoAtomo  obter_atomo(void){
             contaLinha++; // variavel do lexico
         buffer++; 
     }
+    // Linha onde o token da linha começa
+    int linha_token = contaLinha;
 
     if(*buffer == 0) // final de buffer
             info_atomo.atomo = EOS;
@@ -242,6 +297,7 @@ TInfoAtomo  obter_atomo(void){
         else if(*buffer == '{') {
             buffer++;
             if(*buffer == '-') {
+
                 while(1) {
                     // declara como erro, caso não encontre nenhum elemento após o inicio do comentário ({-})
                     if(*buffer == '\0') {
@@ -275,7 +331,7 @@ TInfoAtomo  obter_atomo(void){
             buffer++;
         }
         
-        info_atomo.linha = contaLinha;
+         info_atomo.linha = linha_token;
         return info_atomo;
 }
 

@@ -43,6 +43,7 @@ void operador_adicao();
 void termo();
 void operador_multiplicacao();
 void fator();
+void imprime_atomo(TInfoAtomo info);
 
 void consome( TAtomo atomo );
 
@@ -52,20 +53,46 @@ int main(){
     next_info_atomo = obter_atomo();
 
     while(info_atomo.atomo == COMENTARIO) {
+        imprime_atomo(info_atomo);
+
         info_atomo = next_info_atomo;
         next_info_atomo = obter_atomo();
     }
     lookahead = info_atomo.atomo;
 
     programa();
-    consome(EOS);
 
-    printf("Analise sintatica concluida sem erros.\n");
+    if (lookahead == EOS) {
+        printf("\nAnalise sintatica concluida sem erros.\n");
+    }
+    else {
+        printf("Erro sintatico: esperado [Fim de buffer] encontrado [%s]\n",
+               strAtomo[lookahead]);
+        exit(1);
+    }
 
     return 0;
 }
+
+void imprime_atomo(TInfoAtomo info) {
+    printf("# %d:%s", info.linha, strAtomo[info.atomo]);
+
+    if (info.atomo == IDENTIFICADOR) {
+        printf(": %s", info.atributo.id);
+    }
+    else if (info.atomo == CONSTINT) {
+        printf(": %d", info.atributo.numero);
+    }
+    else if (info.atomo == CONSTCHAR) {
+        printf(": %c", info.atributo.ch);
+    } 
+
+    printf("\n");
+}
+
 void consome( TAtomo atomo){
     if( lookahead == atomo ) {
+        imprime_atomo(info_atomo);
        info_atomo = next_info_atomo;
        next_info_atomo = obter_atomo();
        while(info_atomo.atomo == COMENTARIO) {
@@ -159,18 +186,13 @@ void declaracao_de_procedimento() {
 
 // <tipo> ::= caractere | inteiro | logico
 void tipo() {
-    switch (lookahead)
-    {
-    case CARACTERE:
-        consome(CARACTERE);
-        break;
 
-    case INTEIRO:
+    if(lookahead == CARACTERE) {
+        consome(CARACTERE);
+    } else if(lookahead == INTEIRO) {
         consome(INTEIRO);
-        break;
-    case LOGICO:
+    } else if(lookahead == LOGICO) {
         consome(LOGICO);
-        break;
     }
 }
 
@@ -216,33 +238,52 @@ void comando_composto() {
 <chamada_procedimento> |
 <comando_composto> */
 void comando() {
-    switch (lookahead)
-    {
-    case LEIA:
+
+    if(lookahead == LEIA) {
         comando_entrada();
-        break;
-    case ESCREVA: 
+    } else if(lookahead == ESCREVA){
         comando_saida();
-        break;
-    case SE:
+    } else if(lookahead == SE) {
         comando_condicional();
-        break;
-    case ENQUANTO:
+    } else if(lookahead == ENQUANTO) {
         comando_repeticao();
-        break;
-    case IDENTIFICADOR:
-        
+    } else if(lookahead == IDENTIFICADOR) {
         if(next_info_atomo.atomo == ABR_PARENTESES) {
             chamada_procedimento();
-        }
-        else if (next_info_atomo.atomo == ATRIBUICAO){
+        } else if (next_info_atomo.atomo == ATRIBUICAO) {
             comando_atribuicao();
         }
-        break;
-    case INICIO:
+    } else if(lookahead == INICIO) {
         comando_composto();
-        break;
     }
+    
+    // switch (lookahead)
+    // {
+    // case LEIA:
+    //     comando_entrada();
+    //     break;
+    // case ESCREVA: 
+    //     comando_saida();
+    //     break;
+    // case SE:
+    //     comando_condicional();
+    //     break;
+    // case ENQUANTO:
+    //     comando_repeticao();
+    //     break;
+    // case IDENTIFICADOR:
+        
+    //     if(next_info_atomo.atomo == ABR_PARENTESES) {
+    //         chamada_procedimento();
+    //     }
+    //     else if (next_info_atomo.atomo == ATRIBUICAO){
+    //         comando_atribuicao();
+    //     }
+    //     break;
+    // case INICIO:
+    //     comando_composto();
+    //     break;
+    // }
 }
 
 // <comando_atribuição> ::= identificador ‘:=’ <expressão>
@@ -324,24 +365,18 @@ void expressao() {
 
 // <operador_relacional> ::= ‘<>’ | ‘<’ | ‘<=’ | ‘>=’ | ‘>’ | ‘=’
 void operador_relacional() {
-    switch (lookahead)
-    {
-    case DIFERENTE:
+
+    if(lookahead == DIFERENTE) {
         consome(DIFERENTE);
-        break;
-    case MENOR:
+    } else if(lookahead == MENOR) {
         consome(MENOR);
-        break;
-    case MENOR_IGUAL:
+    } else if(lookahead == MENOR_IGUAL) {
         consome(MENOR_IGUAL);
-        break;
-    case MAIOR_IGUAL:
+    } else if(lookahead == MAIOR_IGUAL) {
         consome(MAIOR_IGUAL);
-        break;
-    case MAIOR:
+    } else if(lookahead == MAIOR) {
         consome(MAIOR);
-        break;
-    case IGUAL: 
+    } else if(lookahead == IGUAL) {
         consome(IGUAL);
     }
 }
@@ -359,20 +394,15 @@ void expressao_simples() {
 
 // <operador_adição> ::= ‘+’ | ‘-’ | mod | ou
 void operador_adicao() {
-    switch (lookahead)
-    {
-    case SOMA:
+
+    if(lookahead == SOMA) {
         consome(SOMA);
-        break;
-    case SUBTR:
+    } else if(lookahead == SUBTR) {
         consome(SUBTR);
-        break;
-    case MOD:
+    } else if(lookahead == MOD) {
         consome(MOD);
-        break;
-    case OU:
+    } else if (lookahead == OU) {
         consome(OU);
-        break;
     }
 }
 
@@ -389,61 +419,81 @@ void termo() {
 
 // <operador_multiplicação> ::= ‘*’ | div | e
 void operador_multiplicacao() {
-    switch (lookahead)
-    {
-    case MULT:
+
+    if(lookahead == MULT) {
         consome(MULT);
-        break;
-    case DIV:
+    } else if(lookahead == DIV) {
         consome(DIV);
-        break;
-    case E: 
+    } else if(lookahead == E) {
         consome(E);
-        break;
     }
 }
 
 // <fator> ::= identificador [ ‘(’ <lista_expressão> ‘)’ ] | constint | constchar |‘(’ <expressão> ‘)’ | ( ‘+’ | ‘-’ | nao ) <fator> | verdadeiro | falso
 
 void fator() {
-    switch (lookahead)
-    {
-    case IDENTIFICADOR:
+
+    if(lookahead == IDENTIFICADOR) {
         consome(IDENTIFICADOR);
         if(lookahead == ABR_PARENTESES) {
-        consome(ABR_PARENTESES);
-        lista_expressao();
-        consome(FECH_PARENTESES);
-        }
-        break;
-    case CONSTINT:
+            consome(ABR_PARENTESES);
+            lista_expressao();
+            consome(FECH_PARENTESES);
+        } 
+    } else if(lookahead == CONSTINT) {
         consome(CONSTINT);
-        break;
-    case CONSTCHAR:
+    } else if(lookahead == CONSTCHAR) {
         consome(CONSTCHAR);
-        break;
-    case ABR_PARENTESES:
+    } else if(lookahead == ABR_PARENTESES) {
         consome(ABR_PARENTESES);
         expressao();
         consome(FECH_PARENTESES);
-        break;
-    case SOMA:
-        consome(SOMA);
+    } else if(lookahead == SOMA || lookahead == SUBTR || lookahead == NAO) {
+        consome(lookahead);
         fator();
-        break;
-    case SUBTR:
-        consome(SUBTR);
-        fator();
-        break;
-    case NAO:
-        consome(NAO);
-        fator();
-        break;
-    case VERDADEIRO:
+    } else if(lookahead == VERDADEIRO) {
         consome(VERDADEIRO);
-        break;
-    case FALSO:
+    } else if(lookahead == FALSO) {
         consome(FALSO);
-        break;
     }
+    // switch (lookahead)
+    // {
+    // case IDENTIFICADOR:
+    //     consome(IDENTIFICADOR);
+    //     if(lookahead == ABR_PARENTESES) {
+    //     consome(ABR_PARENTESES);
+    //     lista_expressao();
+    //     consome(FECH_PARENTESES);
+    //     }
+    //     break;
+    // case CONSTINT:
+    //     consome(CONSTINT);
+    //     break;
+    // case CONSTCHAR:
+    //     consome(CONSTCHAR);
+    //     break;
+    // case ABR_PARENTESES:
+    //     consome(ABR_PARENTESES);
+    //     expressao();
+    //     consome(FECH_PARENTESES);
+    //     break;
+    // case SOMA:
+    //     consome(SOMA);
+    //     fator();
+    //     break;
+    // case SUBTR:
+    //     consome(SUBTR);
+    //     fator();
+    //     break;
+    // case NAO:
+    //     consome(NAO);
+    //     fator();
+    //     break;
+    // case VERDADEIRO:
+    //     consome(VERDADEIRO);
+    //     break;
+    // case FALSO:
+    //     consome(FALSO);
+    //     break;
+    // }
 }
