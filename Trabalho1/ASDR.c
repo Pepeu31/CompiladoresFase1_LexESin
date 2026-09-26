@@ -1,22 +1,16 @@
 // Aluno: Pedro Henrique Lanfredi Moreiras - RA: 10441998 - Higienópolis, Mackenzie 
-/*
-Primeira versao do analisador sintatico.
-
-gcc miniLex.c ASDR.c -Wall -Og -g -o compilador
-
-*/
 
 #include "miniLex.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 
-// variavel global do analisador sintatico
+// variaveis globais do analisador sintatico
 TAtomo lookahead;
 TInfoAtomo info_atomo;
 TInfoAtomo next_info_atomo;
 
-// prototipacao de funcao
+// prototipacao de funcoes
 void programa(); 
 void bloco();
 void declaracao_variaveis();
@@ -47,7 +41,44 @@ void imprime_atomo(TInfoAtomo info);
 
 void consome( TAtomo atomo );
 
-int main(){
+int main(int argc, char *argv[]){
+
+    if (argc != 2) {
+        printf("Uso: %s <arquivo>\n", argv[0]);
+        return 1;
+    }
+
+    FILE *arquivo = fopen(argv[1], "r");
+
+    if (arquivo == NULL) {
+        printf("Erro ao abrir o arquivo: %s\n", argv[1]);
+        return 1;
+    }
+
+    // descobrir tamanho do arquivo 
+    fseek(arquivo, 0, SEEK_END);
+    long tamanho = ftell(arquivo);
+    rewind(arquivo);
+
+    // reservar memória 
+    buffer = malloc((tamanho + 1) * sizeof(char));
+
+    if (buffer == NULL) {
+    printf("Erro ao alocar memoria\n");
+    fclose(arquivo);
+    return 1;
+    }
+
+    buffer_inicio = buffer;
+
+    /* ler arquivo */
+    size_t lidos = fread(buffer, sizeof(char), tamanho, arquivo);
+
+    /* terminar a string */
+    buffer[lidos] = '\0';
+
+    fclose(arquivo);
+
     // Primeria chamada para inicial o Lookahead
     info_atomo = obter_atomo();
     next_info_atomo = obter_atomo();
@@ -62,6 +93,7 @@ int main(){
 
     if (lookahead == ERRO) {
     printf("# %d:erro lexico\n", info_atomo.linha);
+    free(buffer_inicio);
     exit(1);
 }
 
@@ -69,18 +101,21 @@ int main(){
 
     if (lookahead == EOS) {
         printf("\n%d linhas analisadas, programa sintaticamente correto\n", contaLinha);
+        free(buffer_inicio);
     }
     else {
          printf("# %d:erro sintatico, esperado [%s] encontrado [%s]\n",
                info_atomo.linha,
                strAtomo[EOS],
                strAtomo[lookahead]);
+        free(buffer_inicio);
         exit(1);
     }
 
     return 0;
 }
 
+// função para imprimir os atomos no terminal 
 void imprime_atomo(TInfoAtomo info) {
     printf("# %d:%s", info.linha, strAtomo[info.atomo]);
 
@@ -101,6 +136,7 @@ void consome( TAtomo atomo){
 
     if (lookahead == ERRO) {
         printf("# %d:erro lexico\n", info_atomo.linha);
+        free(buffer_inicio);
         exit(1);
     }
 
@@ -118,11 +154,12 @@ void consome( TAtomo atomo){
     }  
 
     else{
-        // tratador de erros
+        // tratador de erros sintáticos 
         printf("# %d:erro sintatico, esperado [%s] encontrado [%s]\n",
            info_atomo.linha,
            strAtomo[atomo],
            strAtomo[lookahead]);
+           free(buffer_inicio);
     exit(1);
     }
 }
@@ -134,7 +171,6 @@ void programa(){
     consome(PONTOE_VIRGULA);
     bloco();
     consome(PONTO);
-    // OBS: Adicionar o ponto 
 }
 
 // <bloco> ::= <declaração_variáveis> <declaração_de_rotinas> <comando_composto>
@@ -215,6 +251,7 @@ void tipo() {
         printf("# %d:erro sintatico, esperado [tipo] encontrado [%s]\n",
             info_atomo.linha,
             strAtomo[lookahead]);
+            free(buffer_inicio);
     exit(1);
     }
 }
@@ -282,36 +319,9 @@ void comando() {
     } else {
         printf("Erro sintatico: esperado [comando] encontrado [%s]\n",
            strAtomo[lookahead]);
+           free(buffer_inicio);
     exit(1);
     }
-    
-    // switch (lookahead)
-    // {
-    // case LEIA:
-    //     comando_entrada();
-    //     break;
-    // case ESCREVA: 
-    //     comando_saida();
-    //     break;
-    // case SE:
-    //     comando_condicional();
-    //     break;
-    // case ENQUANTO:
-    //     comando_repeticao();
-    //     break;
-    // case IDENTIFICADOR:
-        
-    //     if(next_info_atomo.atomo == ABR_PARENTESES) {
-    //         chamada_procedimento();
-    //     }
-    //     else if (next_info_atomo.atomo == ATRIBUICAO){
-    //         comando_atribuicao();
-    //     }
-    //     break;
-    // case INICIO:
-    //     comando_composto();
-    //     break;
-    // }
 }
 
 // <comando_atribuição> ::= identificador ‘:=’ <expressão>
@@ -487,47 +497,7 @@ void fator() {
         printf("# %d:erro sintatico, esperado [fator] encontrado [%s]\n",
                info_atomo.linha,
                strAtomo[lookahead]);
+               free(buffer_inicio);
         exit(1);
     }
-
-    // switch (lookahead)
-    // {
-    // case IDENTIFICADOR:
-    //     consome(IDENTIFICADOR);
-    //     if(lookahead == ABR_PARENTESES) {
-    //     consome(ABR_PARENTESES);
-    //     lista_expressao();
-    //     consome(FECH_PARENTESES);
-    //     }
-    //     break;
-    // case CONSTINT:
-    //     consome(CONSTINT);
-    //     break;
-    // case CONSTCHAR:
-    //     consome(CONSTCHAR);
-    //     break;
-    // case ABR_PARENTESES:
-    //     consome(ABR_PARENTESES);
-    //     expressao();
-    //     consome(FECH_PARENTESES);
-    //     break;
-    // case SOMA:
-    //     consome(SOMA);
-    //     fator();
-    //     break;
-    // case SUBTR:
-    //     consome(SUBTR);
-    //     fator();
-    //     break;
-    // case NAO:
-    //     consome(NAO);
-    //     fator();
-    //     break;
-    // case VERDADEIRO:
-    //     consome(VERDADEIRO);
-    //     break;
-    // case FALSO:
-    //     consome(FALSO);
-    //     break;
-    // }
 }

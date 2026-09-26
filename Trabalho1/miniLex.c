@@ -1,7 +1,7 @@
 // Aluno: Pedro Henrique Lanfredi Moreiras - RA: 10441998 - Higienópolis, Mackenzie 
 /*
 Para compilar no vscode use:
-gcc miniLex.c -Wall -Og -g -o miniLex
+gcc -Wall -Wno-unused-result -g -Og miniLex.c ASDR.c -o compilador
 
 -Wall: habilita todos avisos do compilador. Este modo indica possíveis erros cometidos no programa.
 -Og: somente aplicar otimizações que não atrapalham debuging.
@@ -58,43 +58,11 @@ char *strAtomo[] = { "Erro lexico",
     "nao",
     "Fim de buffer" };
 
-// variavel global
-char *buffer = "algoritmo teste;\n"
-               "inicio\n"
-               "escreva(10)\n"
-               "fim";
-
+// variaveis globais
+char *buffer = NULL; 
+char *buffer_inicio = NULL;
 char lexema[20];
 int contaLinha = 1;
-
-
-// int main(){
-//     printf("Analisando: %s \n\n",buffer);
-//     TInfoAtomo info_atomo;
-//     info_atomo.atomo = ERRO;
-//     // local para o analisador lexico
-//     contaLinha=1;
-//     while( info_atomo.atomo != EOS ){
-//         // essa funcao sera chamada pelo analisador sintatico
-//         info_atomo = obter_atomo();
-        
-//         printf("%d# %s ",info_atomo.linha, strAtomo[info_atomo.atomo] );
-//         if( info_atomo.atomo == IDENTIFICADOR )
-//             printf("| %s", info_atomo.atributo.id);
-//         else if( info_atomo.atomo == CONSTINT)
-//             printf("| %d", info_atomo.atributo.numero);
-//         else if ( info_atomo.atomo == CONSTCHAR)
-//             printf("| %c", info_atomo.atributo.ch);
-//         else if( info_atomo.atomo == ERRO )
-//             break;
-//         printf("\n");
-        
-//     }
-
-//     printf("fim de programa.\n");
-
-//     return 0;
-// }
 
 TInfoAtomo  obter_atomo(void){
     TInfoAtomo info_atomo;
@@ -105,7 +73,7 @@ TInfoAtomo  obter_atomo(void){
             contaLinha++; // variavel do lexico
         buffer++; 
     }
-    // Linha onde o token da linha começa
+    // linha onde o token da linha começa
     int linha_token = contaLinha;
 
     if(*buffer == 0) // final de buffer
@@ -126,7 +94,7 @@ TInfoAtomo  obter_atomo(void){
                 palavra[i] = tolower(palavra[i]);
             }
 
-            // Compara o valor da palavra com a palavra reservada 
+            // compara o valor da palavra com a palavra reservada 
             if (strcmp(palavra, "algoritmo") == 0)
              info_atomo.atomo = ALGORITMO;
 

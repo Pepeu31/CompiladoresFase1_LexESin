@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdlib.h> // atof
 
-// código interno atomo NUMERO
+// definindo o TAmoto 
 typedef enum{
     ERRO,
     IDENTIFICADOR,
@@ -53,55 +53,12 @@ typedef enum{
     EOS
 }TAtomo;
 
-// char *strAtomo[] = { "Erro lexico",
-//     "Identificador",
-//     "constint",
-//     "constchar",
-//     "algoritmo",
-//     "caractere",
-//     "div",
-//     "e",
-//     "enquanto",
-//     "entao",
-//     "escreva",
-//     "faca",
-//     "falso",
-//     "fim",
-//     "funcao",
-//     "inicio",
-//     "inteiro",
-//     "leia",
-//     "logico",
-//     "mod",
-//     "ou",
-//     "procedimento",
-//     "se",
-//     "senao",
-//     "var",
-//     "verdadeiro",
-//     ";",
-//     ",",
-//     ":",
-//     "(",
-//     ")",
-//     "+",
-//     "-",
-//     "*",
-//     ":=",
-//     "<>",
-//     "<",
-//     "<=",
-//     ">",
-//     ">=",
-//     "=",
-//     "comentario",
-//     ".",
-//     "nao",
-//     "Fim de buffer" };
 extern char *strAtomo[];
 extern int contaLinha;
+extern char *buffer;
+extern char *buffer_inicio;
 
-// Estrutura para comunicar com o analisador sintatico
+// estrutura para comunicar com o analisador sintatico
 typedef struct{
     TAtomo atomo;
     int linha;
