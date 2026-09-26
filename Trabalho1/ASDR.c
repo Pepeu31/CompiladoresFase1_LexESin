@@ -60,6 +60,11 @@ int main(){
     }
     lookahead = info_atomo.atomo;
 
+    if (lookahead == ERRO) {
+    printf("# %d:erro lexico\n", info_atomo.linha);
+    exit(1);
+}
+
     programa();
 
     if (lookahead == EOS) {
@@ -93,6 +98,12 @@ void imprime_atomo(TInfoAtomo info) {
 }
 
 void consome( TAtomo atomo){
+
+    if (lookahead == ERRO) {
+        printf("# %d:erro lexico\n", info_atomo.linha);
+        exit(1);
+    }
+
     if( lookahead == atomo ) {
         imprime_atomo(info_atomo);
        info_atomo = next_info_atomo;
@@ -201,9 +212,10 @@ void tipo() {
     } else if(lookahead == LOGICO) {
         consome(LOGICO);
     } else {
-    printf("Erro sintatico: esperado [tipo] encontrado [%s]\n",
-               strAtomo[lookahead]);
-        exit(1);
+        printf("# %d:erro sintatico, esperado [tipo] encontrado [%s]\n",
+            info_atomo.linha,
+            strAtomo[lookahead]);
+    exit(1);
     }
 }
 
@@ -472,10 +484,12 @@ void fator() {
     } else if(lookahead == FALSO) {
         consome(FALSO);
     } else {
-    printf("Erro sintatico: esperado [fator] encontrado [%s]\n",
-           strAtomo[lookahead]);
-    exit(1);
+        printf("# %d:erro sintatico, esperado [fator] encontrado [%s]\n",
+               info_atomo.linha,
+               strAtomo[lookahead]);
+        exit(1);
     }
+
     // switch (lookahead)
     // {
     // case IDENTIFICADOR:

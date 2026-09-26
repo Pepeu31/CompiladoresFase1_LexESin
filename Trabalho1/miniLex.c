@@ -60,9 +60,10 @@ char *strAtomo[] = { "Erro lexico",
 
 // variavel global
 char *buffer = "algoritmo teste;\n"
-    "inicio\n"
-    "escreva(abcdefghijklmnop)\n"
-    "fim.";
+               "inicio\n"
+               "escreva(10)\n"
+               "fim";
+
 char lexema[20];
 int contaLinha = 1;
 
