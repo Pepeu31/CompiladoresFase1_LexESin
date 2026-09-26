@@ -99,6 +99,7 @@ typedef enum{
 //     "nao",
 //     "Fim de buffer" };
 extern char *strAtomo[];
+extern int contaLinha;
 
 // Estrutura para comunicar com o analisador sintatico
 typedef struct{

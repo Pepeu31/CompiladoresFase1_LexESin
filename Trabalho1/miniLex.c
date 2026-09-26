@@ -38,29 +38,30 @@ char *strAtomo[] = { "Erro lexico",
     "senao",
     "var",
     "verdadeiro",
-    ";",
-    ",",
-    ":",
-    "(",
-    ")",
-    "+",
-    "-",
-    "*",
-    ":=",
-    "<>",
-    "<",
-    "<=",
-    ">",
-    ">=",
-    "=",
+    "ponto_virgula", 
+    "virgula", 
+    "dois_pontos",
+    "abre_par",
+    "fecha_par",
+    "mais",
+    "menos",
+    "multiplicacao",
+    "atribuicao",
+    "diferente",
+    "menor",
+    "menor_igual",
+    "maior",
+    "maior_igual",
+    "igual",
     "comentario",
-    ".",
+    "ponto",
     "nao",
     "Fim de buffer" };
 
 // variavel global
 char *buffer = "algoritmo teste;\n"
     "inicio\n"
+    "escreva(abcdefghijklmnop)\n"
     "fim.";
 char lexema[20];
 int contaLinha = 1;

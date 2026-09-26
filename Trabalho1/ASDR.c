@@ -63,10 +63,12 @@ int main(){
     programa();
 
     if (lookahead == EOS) {
-        printf("\nAnalise sintatica concluida sem erros.\n");
+        printf("\n%d linhas analisadas, programa sintaticamente correto\n", contaLinha);
     }
     else {
-        printf("Erro sintatico: esperado [Fim de buffer] encontrado [%s]\n",
+         printf("# %d:erro sintatico, esperado [%s] encontrado [%s]\n",
+               info_atomo.linha,
+               strAtomo[EOS],
                strAtomo[lookahead]);
         exit(1);
     }
@@ -95,7 +97,9 @@ void consome( TAtomo atomo){
         imprime_atomo(info_atomo);
        info_atomo = next_info_atomo;
        next_info_atomo = obter_atomo();
+
        while(info_atomo.atomo == COMENTARIO) {
+        imprime_atomo(info_atomo);
         info_atomo = next_info_atomo;
         next_info_atomo = obter_atomo();
        }
@@ -104,8 +108,11 @@ void consome( TAtomo atomo){
 
     else{
         // tratador de erros
-        printf("Erro sintatico: esperado [%s] encontrado [%s]\n",strAtomo[atomo],strAtomo[lookahead]);
-        exit(1);
+        printf("# %d:erro sintatico, esperado [%s] encontrado [%s]\n",
+           info_atomo.linha,
+           strAtomo[atomo],
+           strAtomo[lookahead]);
+    exit(1);
     }
 }
 
