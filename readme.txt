@@ -16,6 +16,8 @@ envolvendo análise léxica e análise sintática.
 - miniLex.h  — definições dos átomos e da estrutura TInfoAtomo.
 - miniLex.c  — contendo a implementação do analisador léxico.
 - ASDR.c     — contendo a implementação do analisador sintático.
+- teste.txt  - entrada com o primeiro exemplo do enunciado proposto
+- teste2.txt - entrada com o segundo exemplo do enunciado proposto
 
 
 3. Como Executar/Compilar o projeto? 
@@ -26,7 +28,7 @@ Para a execução do código, devido a decisão de organizar o código em difere
 
 "./compilador nome_do_arquivo_de_Teste.txt"
 
-Exemplo: ./compilador teste2.txt
+Exemplo: ./compilador teste.txt
 
 
 4. Funcionalidades Implementadas:
