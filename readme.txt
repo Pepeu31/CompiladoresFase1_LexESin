@@ -20,9 +20,9 @@ envolvendo análise léxica e análise sintática.
 - teste2.txt - entrada com o segundo exemplo do enunciado proposto
 
 
-3. Como Executar/Compilar o projeto? 
+3. Como Compilar e Executar o projeto? 
 
-Para a execução do código, devido a decisão de organizar o código em diferentes arquivos, a maneira para se executar o arquivo é através da execução dos dois comando a seguir:
+Para a compilação e execução do código, devido a decisão de organizar o código em diferentes arquivos, a maneira para se executar o arquivo é através da execução dos dois comando a seguir:
 
 "gcc -Wall -Wno-unused-result -g -Og miniLex.c ASDR.c -o compilador"
 
