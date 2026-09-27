@@ -2,17 +2,16 @@ COMPILADOR FASE 1 — ANALISADORES LÉXICO E SINTÁTICO
 
 Aluno: Pedro Henrique Lanfredi Moreiras
 RA: 10441998
-Curso/Local: Higienópolis, Mackenzie
 
 Link do projeto no Github: https://github.com/Pepeu31/CompiladoresFase1_LexESin
 
-1. DESCRIÇÃO
+1. Descrição
 
 Implementação da primeira fase de um compilador para a linguagem Portugol,
 envolvendo análise léxica e análise sintática.
 
 
-2. ARQUIVOS
+2. Arquivos
 
 - miniLex.h  — definições dos átomos e da estrutura TInfoAtomo.
 - miniLex.c  — contendo a implementação do analisador léxico.
@@ -30,7 +29,7 @@ Para a execução do código, devido a decisão de organizar o código em difere
 Exemplo: ./compilador teste2.txt
 
 
-4. FUNCIONALIDADES IMPLEMENTADAS
+4. Funcionalidades Implementadas:
 
 Análise léxica:
 - Reconhecimento de identificadores.
@@ -55,7 +54,7 @@ Análise sintática:
 - Apresentação do átomo esperado e do átomo encontrado.
 
 
-5. DECISÕES DE DESIGN NA IMPLEMENTAÇÃO
+5. Decisões de Design na Implementação:
 
 Cada um dos analisadores foi separado em códigos diferentes. O motivo dessa decisão, foi relacionada a melhor organização do código, além do melhor entendimento e funcionamento de cada um dos analisadores, para a melhor compreensão de suas devidas implementações, além de cada um ter sido desenvolvido em etapas diferente: Primeiro o Léxico, Separação do Léxico e Sintático (Assim como mostrado nas diferentes aulas presenciais e online).
 
@@ -77,7 +76,7 @@ minúsculas. A comparação com palavras reservadas é feita sem
 diferenciar maiúsculas de minúsculas.
 
 
-6. TESTES REALIZADOS
+6. Testes Realizados:
 
 O compilador foi testado em dois sistemas operacionais diferentes, sendo eles: Em um MacBook Pro com chip M4, onde foi realizado o desenvolvimento do projeto; E no sistema Windows, com o objetivo de testar se o comportamento do compilador se mantinha consistente, mesmo em outro sistema operacional. 
 
@@ -85,7 +84,7 @@ Foram realizados testes voltados para testar: Erros sintáticos, erros léxicos,
 
 Porém, para a entrega do projeto, foi optado por apenas deixar os exemplos mostrados no enunciado que, foram também testados, e condizem com a saída esperada 
 
-7. VALIDAÇÃO DE MEMÓRIA
+7. Validação de Memória:
 
 A validação de memória foi realizada utilizando o seguinte comando solicitado:
 
@@ -93,7 +92,7 @@ valgrind --leak-check=yes ./compilador teste.txt
 
 Assim como citado anteriormente, o comando foi testado em 2 Sistemas operacionais diferentes (MacBook Pro com chip M4 e no sistema operacional Windows). A partir dos resultados, nenhum dos dois sistemas apontou erros relacionados a vazamento de memória. 
 
-8. STATUS DO PROJETO
+8. Status do Projeto:
 
 A análise léxica e a análise sintática previstas para esta fase foram
 implementadas e testadas com diferentes programas de entrada.
@@ -103,7 +102,7 @@ especificados e realiza a análise sintática de acordo com a gramática
 fornecida pelo enunciado.
 
 
-9. BUGS OU LIMITAÇÕES CONHECIDAS
+9. Bugs ou Limitações:
 
 Até o momento, durante a execução e teste nos dois diferentes sistemas operacionais, não foram identificados bugs conhecidos que impeçam
 a execução dos testes realizados.
